@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative System · Dermacal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300;1,400&family=DM+Sans:wght@400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --purple:#7B5EA7;--blue:#4A90D9;--teal:#1D9E75;--amber:#C47B2A;--red:#A0344B;
+  --grad:linear-gradient(135deg,#7B5EA7,#4A90D9);
+  --border:#DDDAD6;--border-l:#ECEAE6;
+  --bg:#fff;--panel-bg:#F9F8F6;
+  --text:#111111;--text-mid:#3D3D3D;--text-muted:#555555;--text-label:#666666;
+  --proceed-bg:#DCF2EA;--proceed-text:#0E6640;
+  --revise-bg:#FDECD6;--revise-text:#7A4210;
+}
+
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;font-weight:400;font-size:13px;line-height:1.5;
+  color:var(--text);background:var(--bg);display:flex;flex-direction:column;}
+
+/* ── TOPBAR ─────────────────────────────────── */
+.topbar{
+  height:46px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;flex-shrink:0;
+}
+.wordmark{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;
+  font-size:22px;letter-spacing:-.01em;color:var(--text);
+}
+.topbar-copy{font-size:11px;color:#bbb;}
+
+/* ── APP BODY ───────────────────────────────── */
+.app-body{flex:1;display:flex;overflow:hidden;}
+
+/* ── SIDEBAR ────────────────────────────────── */
+.sidebar{
+  width:208px;border-right:1px solid var(--border);background:var(--panel-bg);
+  display:flex;flex-direction:column;flex-shrink:0;padding:1.4rem 0;
+}
+.sb-section{
+  padding:0 1.1rem 1.1rem;border-bottom:1px solid var(--border-l);margin-bottom:1.1rem;
+}
+.sb-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.sb-label{
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;
+  color:var(--text-label);margin-bottom:.4rem;display:block;
+}
+.sb-val{font-size:13px;color:var(--text-mid);}
+.sb-sep{
+  font-size:16px;color:var(--border);text-align:center;
+  padding:.15rem 0;display:block;user-select:none;
+}
+
+/* ── RIGHT COLUMN ───────────────────────────── */
+.right{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── BRIEF BLOCK ────────────────────────────── */
+.brief-block{border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel-bg);}
+.brief-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:.9rem 1.5rem .7rem;
+}
+.brief-intro{}
+.brief-intro-title{
+  font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text-label);margin-bottom:.3rem;
+}
+.brief-intro-text{font-size:12px;color:var(--text-muted);line-height:1.55;}
+.brief-collapse-btn{
+  font-size:11px;font-weight:500;color:var(--purple);
+  background:none;border:none;cursor:pointer;
+  display:flex;align-items:center;gap:4px;flex-shrink:0;margin-top:2px;
+  font-family:'DM Sans',sans-serif;white-space:nowrap;
+}
+.brief-collapse-btn:hover{color:#6a4f91;}
+.collapse-arrow{display:inline-block;transition:transform .2s;font-size:10px;}
+.brief-block.collapsed .collapse-arrow{transform:rotate(180deg);}
+
+.brief-body{padding:0 1.5rem .85rem;}
+.brief-body textarea{
+  width:100%;height:72px;resize:none;outline:none;
+  border:1px solid var(--border);border-radius:6px;
+  padding:.6rem .85rem;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;
+  color:var(--text-mid);background:var(--bg);line-height:1.6;
+}
+.brief-body textarea:focus{border-color:var(--purple);}
+.brief-block.collapsed .brief-body{display:none;}
+
+.toggle-row{
+  display:flex;align-items:center;
+  padding:0 1.5rem;border-top:1px solid var(--border-l);
+}
+.otab{
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;
+  padding:0 16px;height:38px;border:none;background:none;
+  color:var(--text-label);cursor:pointer;position:relative;transition:color .15s;
+}
+.otab:hover:not(.on){color:var(--text-mid);}
+.otab.on{color:var(--text);font-weight:500;}
+.otab.on::after{
+  content:'';position:absolute;bottom:0;left:16px;right:16px;
+  height:2px;background:var(--grad);
+}
+.run-btn{
+  margin-left:auto;height:26px;padding:0 14px;
+  background:var(--purple);color:#fff;border:none;border-radius:5px;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;
+  cursor:pointer;transition:background .15s;
+}
+.run-btn:hover{background:#6a4f91;}
+
+/* ── MAIN ───────────────────────────────────── */
+.main{flex:1;overflow-y:auto;}
+
+/* ── EMPTY STATE ────────────────────────────── */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;min-height:320px;gap:.75rem;padding:2rem;text-align:center;
+}
+.empty-state-text{font-size:13px;color:var(--text-muted);max-width:380px;line-height:1.7;}
+
+/* ── OUTPUT PANEL ───────────────────────────── */
+.output-panel{display:none;padding:2rem 2.5rem;max-width:1020px;}
+.output-panel.active{display:block;}
+
+/* ── SECTION HEADERS ────────────────────────── */
+.sec{margin-bottom:2.25rem;}
+.sec-hd{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  border-bottom:1px solid var(--border);padding-bottom:.85rem;margin-bottom:1.5rem;
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;
+  font-size:21px;color:var(--text);
+}
+.sec-meta{font-size:11px;color:var(--text-label);padding-bottom:2px;}
+
+/* ── VERDICT CHIPS ──────────────────────────── */
+.verdict-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 9px;border-radius:20px;
+}
+.verdict-chip .dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.vc-proceed{background:var(--proceed-bg);color:var(--proceed-text);}
+.vc-revise{background:var(--revise-bg);color:var(--revise-text);}
+
+.eval-row{
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.85rem;
+  padding-top:.85rem;border-top:1px solid var(--border-l);
+}
+.eval-scores{display:flex;gap:.75rem;flex-wrap:wrap;}
+.eval-score{display:flex;align-items:center;gap:.4rem;}
+.eval-score-label{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-label);}
+.eval-score-val{font-size:11px;font-weight:500;padding:2px 7px;border-radius:3px;}
+.score-hi{background:var(--proceed-bg);color:var(--proceed-text);}
+.score-mid{background:var(--revise-bg);color:var(--revise-text);}
+
+/* ── MESSAGING MATRIX ───────────────────────── */
+.matrix-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.matrix-cell{background:var(--bg);padding:1.2rem 1.35rem;}
+.matrix-cell.full{grid-column:1/-1;}
+.cell-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--text-label);margin-bottom:.5rem;display:block;}
+.cell-text{font-size:13px;color:var(--text-mid);line-height:1.65;}
+.cell-text strong{font-weight:500;color:var(--text);}
+.claim-hero{font-size:15px;font-weight:500;color:var(--text);line-height:1.4;margin-bottom:.75rem;}
+.claim-list{display:flex;flex-direction:column;gap:.35rem;}
+.claim-item{display:flex;gap:.6rem;font-size:12px;color:var(--text-muted);line-height:1.5;align-items:flex-start;}
+.claim-item::before{content:'—';color:var(--border);flex-shrink:0;margin-top:1px;}
+.rtb-flag{margin-top:.65rem;font-size:11px;color:var(--amber);display:flex;gap:.5rem;align-items:flex-start;}
+.rtb-flag::before{content:'!';font-weight:500;flex-shrink:0;}
+.avoid-list{display:flex;flex-direction:column;gap:.35rem;}
+.avoid-item{display:flex;gap:.6rem;font-size:12px;color:var(--text-muted);align-items:flex-start;}
+.avoid-item::before{content:'×';color:var(--red);flex-shrink:0;font-weight:500;}
+
+/* ── MESSAGING HIERARCHY ────────────────────── */
+.hier-platform{
+  background:linear-gradient(135deg,rgba(123,94,167,.06),rgba(74,144,217,.04));
+  border:1px solid rgba(123,94,167,.2);border-left:3px solid var(--purple);
+  border-radius:8px;padding:1rem 1.2rem;margin-bottom:1.25rem;
+}
+.hier-platform-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--purple);margin-bottom:.35rem;}
+.hier-platform-text{font-size:15px;font-weight:500;color:var(--text);}
+.hier-prop{margin-bottom:1.25rem;}
+.hier-prop-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--text-label);margin-bottom:.4rem;}
+.hier-prop-text{font-size:13px;color:var(--text-mid);line-height:1.65;}
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.bucket{border:1px solid var(--border);border-radius:6px;padding:1rem 1.1rem;}
+.bucket-num{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-label);margin-bottom:.35rem;}
+.bucket-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:.4rem;}
+.bucket-desc{font-size:12px;color:var(--text-muted);line-height:1.55;}
+
+/* ── ECOM ───────────────────────────────────── */
+.ecom-sec{margin-top:2rem;border:1px solid var(--border-l);border-radius:8px;overflow:hidden;}
+.ecom-header{
+  background:var(--panel-bg);border-bottom:1px solid var(--border-l);
+  padding:.75rem 1.2rem;display:flex;align-items:center;gap:.75rem;
+}
+.ecom-header-title{font-size:12px;font-weight:500;color:var(--text);}
+.downstream-tag{
+  font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;background:#EDE6F7;color:#4A2680;
+}
+.ecom-body{padding:1.2rem 1.4rem;}
+.ecom-title-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--text-label);margin-bottom:.4rem;}
+.ecom-title-text{
+  font-size:13px;font-weight:500;color:var(--text);line-height:1.5;
+  margin-bottom:1.1rem;padding-bottom:1rem;border-bottom:1px solid var(--border-l);
+}
+.ecom-bullets{display:flex;flex-direction:column;gap:.85rem;margin-bottom:.85rem;}
+.ecom-bullet-head{font-size:12px;font-weight:500;color:var(--text);margin-bottom:.2rem;}
+.ecom-bullet-body{font-size:12px;color:var(--text-mid);line-height:1.6;}
+.ecom-disclaimer{font-size:11px;color:var(--text-label);line-height:1.55;padding-top:.75rem;border-top:1px solid var(--border-l);}
+
+/* ── CONCEPT CARDS ──────────────────────────── */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.card{border:1px solid var(--border);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;}
+.card-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 1rem;border-bottom:1px solid var(--border-l);background:var(--panel-bg);
+}
+.card-num{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-label);}
+.card-body{padding:1.1rem 1rem;display:flex;flex-direction:column;gap:1rem;flex:1;}
+.card-tagline{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;
+  font-size:18px;line-height:1.3;color:var(--text);
+  padding-bottom:.9rem;border-bottom:1px solid var(--border-l);
+}
+.cf{display:flex;flex-direction:column;gap:.3rem;}
+.cf-label{font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:500;color:var(--text-label);}
+.cf-val{font-size:12px;color:var(--text-muted);line-height:1.55;}
+.card-scores{
+  padding:.85rem 1rem;border-top:1px solid var(--border-l);background:var(--panel-bg);
+  display:flex;flex-direction:column;gap:.55rem;
+}
+.sc-row{display:flex;align-items:center;gap:.6rem;}
+.sc-dim{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-label);width:105px;flex-shrink:0;}
+.sc-track{flex:1;height:3px;background:var(--border);border-radius:2px;position:relative;overflow:hidden;}
+.sc-fill{position:absolute;inset:0 auto 0 0;border-radius:2px;}
+.sc-hi{background:var(--teal);}
+.sc-mid{background:var(--amber);}
+.sc-lo{background:var(--red);}
+.sc-num{font-size:11px;color:var(--text-muted);width:26px;text-align:right;}
+.revise-note{
+  margin:.75rem 1rem;padding:.6rem .8rem;border-radius:5px;
+  background:var(--revise-bg);font-size:11px;color:var(--revise-text);line-height:1.55;
+}
+
+/* ── KPI STRIP ──────────────────────────────── */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem;}
+.kpi{background:var(--bg);padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:.3rem;}
+.kpi-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--text-label);}
+.kpi-val{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:28px;font-weight:400;color:var(--text);line-height:1.05;margin-top:2px;
+}
+.kpi-sub{font-size:11px;color:var(--text-muted);line-height:1.4;}
+
+/* ── BUDGET TABLE ───────────────────────────── */
+.btable-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem;}
+.btable{width:100%;border-collapse:collapse;}
+.btable thead tr{background:var(--panel-bg);border-bottom:1px solid var(--border);}
+.btable th{font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:500;color:var(--text-label);text-align:left;padding:.65rem 1rem;}
+.btable th:last-child{text-align:right;}
+.btable td{padding:.7rem 1rem;font-size:12px;border-bottom:1px solid var(--border-l);vertical-align:top;color:var(--text-mid);}
+.btable td:last-child{text-align:right;white-space:nowrap;color:var(--text-muted);}
+.btable tr:last-of-type td{border-bottom:none;}
+.cat-row td{
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;
+  color:var(--purple);background:rgba(123,94,167,.04);
+  border-bottom:1px solid var(--border-l);padding:.55rem 1rem;
+}
+.total-row td{
+  background:var(--panel-bg);border-top:1px solid var(--border);border-bottom:none;
+  font-weight:500;font-size:13px;color:var(--text);padding:.85rem 1rem;
+}
+
+/* ── SHOT LIST ──────────────────────────────── */
+.shot-list{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem;}
+.shot-list-head{
+  background:var(--panel-bg);border-bottom:1px solid var(--border);
+  padding:.6rem 1rem;font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:500;color:var(--text-label);display:grid;
+  grid-template-columns:2.5rem 1fr 6.5rem 5rem;gap:.75rem;
+}
+.shot-row{
+  display:grid;grid-template-columns:2.5rem 1fr 6.5rem 5rem;
+  gap:.75rem;padding:.7rem 1rem;border-bottom:1px solid var(--border-l);align-items:start;
+}
+.shot-row:last-child{border-bottom:none;}
+.shot-num{font-size:11px;color:var(--text-label);font-weight:500;}
+.shot-desc{font-size:12px;color:var(--text-mid);line-height:1.5;}
+.shot-type{font-size:11px;color:var(--text-muted);}
+.shot-talent{font-size:11px;color:var(--text-muted);}
+
+/* ── FLAGS ──────────────────────────────────── */
+.flags{border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.flags-head{background:var(--panel-bg);border-bottom:1px solid var(--border);padding:.6rem 1rem;font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:500;color:var(--text-label);}
+.flag{display:flex;gap:.85rem;padding:.85rem 1rem;border-bottom:1px solid var(--border-l);align-items:flex-start;}
+.flag:last-child{border-bottom:none;}
+.flag-pill{font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;flex-shrink:0;margin-top:1px;}
+.flag-risk{background:#FCE4E8;color:#7A1E2E;}
+.flag-note{background:#DDEEFF;color:#1A4F8C;}
+.flag-text{font-size:12px;color:var(--text-muted);line-height:1.6;}
+
+/* ── DIVIDER ────────────────────────────────── */
+.grad-line{height:1px;background:linear-gradient(90deg,rgba(123,94,167,.2),rgba(74,144,217,.15),transparent);margin:2rem 0;}
+
+/* ── CHANNEL CHECKBOXES ─────────────────────── */
+.channel-checks{display:flex;flex-direction:column;gap:0;}
+.channel-check{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 0;border-bottom:1px solid var(--border-l);
+  font-size:12px;color:var(--text-mid);cursor:pointer;line-height:1.4;
+}
+.channel-check:last-child{border-bottom:none;}
+.channel-check input[type=checkbox]{accent-color:var(--purple);width:13px;height:13px;cursor:pointer;flex-shrink:0;}
+.channel-check input[type=checkbox]:focus{outline:2px solid var(--purple);outline-offset:2px;}
+
+/* ── CONCEPT SELECTOR ──────────────────────── */
+.concept-change-btn{
+  background:none;border:none;cursor:pointer;padding:0;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;
+  color:var(--purple);display:inline-flex;align-items:center;gap:3px;
+  margin-top:.35rem;
+}
+.concept-change-btn:hover{color:#6a4f91;}
+.concept-arrow{font-size:9px;display:inline-block;transition:transform .2s;}
+.concept-arrow.open{transform:rotate(180deg);}
+
+.concept-panel{
+  border:1px solid var(--border-l);border-radius:8px;padding:1rem;
+  margin-bottom:1.25rem;background:var(--panel-bg);display:none;
+}
+.concept-options{display:flex;gap:8px;flex-wrap:wrap;}
+.concept-pill{
+  display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;
+  padding:.65rem .85rem;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg);cursor:pointer;text-align:left;transition:all .15s;
+  font-family:'DM Sans',sans-serif;
+}
+.concept-pill:hover{border-color:rgba(123,94,167,.4);background:rgba(123,94,167,.03);}
+.concept-pill.on{border-color:var(--purple);background:rgba(123,94,167,.06);}
+.concept-pill-num{
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  font-weight:500;color:var(--text-label);
+}
+.concept-pill.on .concept-pill-num{color:var(--purple);}
+.concept-pill-tag{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:13px;color:var(--text-mid);line-height:1.3;
+}
+.concept-custom-btn{
+  padding:.65rem .85rem;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg);cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:500;color:var(--text-muted);
+  transition:all .15s;white-space:nowrap;
+}
+.concept-custom-btn:hover{border-color:var(--border);color:var(--text-mid);}
+.concept-na{
+  margin-top:.75rem;font-size:11px;color:var(--text-label);
+  font-style:italic;display:none;
+}
+
+/* ── DELIVERABLES STRIP ─────────────────────── */
+.deliverables-label{
+  font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:500;
+  color:var(--purple);margin-bottom:.5rem;display:block;margin-top:1.25rem;
+}
+.deliverables-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;margin-bottom:1.5rem;
+}
+.deliverables-strip .kpi{background:rgba(123,94,167,.03);}
+.deliverables-strip .kpi-val{background:none;}
+
+/* ── SIDEBAR SELECT ─────────────────────────── */
+.sb-select{
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:400;
+  color:var(--text-mid);background:var(--bg);
+  border:1px solid var(--border);border-radius:6px;
+  padding:4px 22px 4px 8px;width:100%;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;
+}
+.sb-select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var(--purple);}
+
+/* ── PRODUCTION CONFIG BAR ──────────────────── */
+.prod-config{
+  display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;
+  padding:.85rem 1.1rem;border:1px solid var(--border-l);border-radius:8px;
+  background:var(--panel-bg);margin-bottom:1.5rem;
+}
+.prod-config-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--text-label);margin-right:.5rem;}
+.budget-wrap{display:flex;align-items:center;border:1px solid var(--border);border-radius:6px;background:var(--bg);overflow:hidden;}
+.budget-symbol{padding:0 6px 0 10px;font-size:13px;color:var(--text-muted);}
+.budget-input{
+  border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;
+  color:var(--text);background:var(--bg);padding:5px 10px 5px 0;width:90px;
+}
+.prod-config-note{font-size:11px;color:var(--text-label);line-height:1.5;}
+.prod-config-note strong{color:var(--teal);font-weight:500;}
+
+/* ── ASANA EXPORT ───────────────────────────── */
+.asana-section{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:2rem;}
+.asana-header{
+  background:var(--panel-bg);border-bottom:1px solid var(--border-l);
+  padding:.75rem 1.2rem;display:flex;align-items:center;gap:.75rem;
+}
+.asana-header-title{font-size:12px;font-weight:500;color:var(--text);}
+.asana-body{padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:1rem;}
+.milestones{display:flex;flex-direction:column;gap:0;}
+.milestone-row{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:.55rem 0;border-bottom:1px solid var(--border-l);
+}
+.milestone-row:last-child{border-bottom:none;}
+.milestone-label{font-size:12px;color:var(--text-mid);}
+.milestone-date{font-size:11px;color:var(--text-label);font-weight:500;}
+.milestone-type{
+  font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+  padding:1px 6px;border-radius:3px;margin-left:.5rem;
+}
+.mt-milestone{background:#EDE6F7;color:#4A2680;}
+.mt-gate{background:var(--proceed-bg);color:var(--proceed-text);}
+.asana-btn{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.65rem 1.1rem;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+  color:var(--text-mid);cursor:pointer;transition:all .15s;align-self:flex-start;
+}
+.asana-btn:hover{border-color:var(--purple);color:var(--purple);background:rgba(123,94,167,.03);}
+.asana-btn-icon{font-size:14px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="wordmark">Creative System</div>
+  <span class="topbar-copy">© Erin Floyd</span>
+</header>
+
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section">
+      <span class="sb-label">Brand</span>
+      <select class="sb-select">
+        <option selected>Dermacal</option>
+        <option>Nourish London</option>
+        <option>Valeo Health</option>
+        <option>Lumicé</option>
+        <option>Paxaderm</option>
+      </select>
+    </div>
+    <span class="sb-sep">·</span>
+    <div class="sb-section">
+      <span class="sb-label">Market</span>
+      <select class="sb-select">
+        <option selected>Global</option>
+        <option>United Kingdom</option>
+        <option>Germany</option>
+        <option>France</option>
+        <option>USA</option>
+        <option>Australia</option>
+        <option>Netherlands</option>
+        <option>South Korea</option>
+        <option>Japan</option>
+        <option>Sweden</option>
+        <option>Norway</option>
+        <option>Denmark</option>
+      </select>
+    </div>
+    <span class="sb-sep">·</span>
+    <div class="sb-section">
+      <span class="sb-label">Channels</span>
+      <div class="channel-checks">
+        <label class="channel-check"><input type="checkbox" checked> Paid Social</label>
+        <label class="channel-check"><input type="checkbox" checked> Ecom</label>
+        <label class="channel-check"><input type="checkbox" checked> CRM</label>
+        <label class="channel-check"><input type="checkbox" checked> Retail</label>
+        <label class="channel-check"><input type="checkbox"> OOH</label>
+        <label class="channel-check"><input type="checkbox"> Press</label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right">
+
+    <!-- BRIEF BLOCK -->
+    <div class="brief-block" id="brief-block">
+      <div class="brief-header">
+        <div class="brief-intro">
+          <div class="brief-intro-title">Campaign Brief</div>
+          <div class="brief-intro-text">Enter your brief below, then select an output to generate messaging, visual concepts or production planning.</div>
+        </div>
+        <button class="brief-collapse-btn" onclick="toggleBrief()">
+          Hide brief <span class="collapse-arrow">▲</span>
+        </button>
+      </div>
+      <div class="brief-body">
+        <textarea>Dermacal H1 2027 campaign. Looking to support a refresh of the core product with updated claims and packaging, targeting men and women aged 30–45. Campaign needs to land in market from September 2027 and support awareness, consideration and retail conversion across key markets. We'd need a full asset suite including paid social content, UGC content, ecommerce PDP and Brand Store updates, CRM assets and retail toolkit. Global campaign with localisation for priority markets. Open to recommendations on creative approach and asset requirements.</textarea>
+      </div>
+      <div class="toggle-row">
+        <button class="otab on" onclick="switchTab('messaging')" id="tab-messaging">Messaging</button>
+        <button class="otab" onclick="switchTab('visual')" id="tab-visual">Visual Concepts</button>
+        <button class="otab" onclick="switchTab('production')" id="tab-production">Production Planning</button>
+        <button class="run-btn">Run</button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- EMPTY STATE (shown when no tab selected) -->
+      <div class="empty-state" id="panel-empty" style="display:none;">
+        <div class="empty-state-text">Select an output above to begin — run Messaging, Visual Concepts, or Production Planning from your brief.</div>
+      </div>
+
+      <!-- ── MESSAGING ──────────────────────── -->
+      <div class="output-panel active" id="panel-messaging">
+
+        <!-- Matrix -->
+        <div class="sec">
+          <div class="sec-hd">
+            <span class="sec-title">Messaging Matrix</span>
+          </div>
+          <div class="matrix-grid">
+            <div class="matrix-cell full">
+              <span class="cell-label">Audience Insight</span>
+              <div class="cell-text">People living with chronic inflammatory skin conditions manage a double burden: the physical symptoms and the psychological toll of unpredictability. For the 30–45 cohort — professionally visible, socially active, both men and women — skin that can't be relied on affects confidence at work, in relationships, and daily decision-making. The packaging refresh signals a new chapter. The message needs to match it: <strong>a product you can build a life around.</strong></div>
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">Campaign Territory</span>
+              <div class="cell-text"><strong>"Skin you can plan around"</strong> — restoring the ordinary reliability that flare-ups take away. Not a dramatic transformation; a quiet return to normal. The campaign speaks to people who are tired of managing and ready to start living.</div>
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">Hero Claim</span>
+              <div class="claim-hero">"Clinically proven calm. Built to last."</div>
+              <span class="cell-label">Supporting Claims</span>
+              <div class="claim-list">
+                <div class="claim-item">72hr protection against inflammatory flare-ups</div>
+                <div class="claim-item">Clinically tested across rosacea, eczema and psoriasis</div>
+                <div class="claim-item">Reformulated for daily use — suitable for men and women</div>
+                <div class="claim-item">Proven over 12 weeks. Results that hold.</div>
+              </div>
+              <div class="rtb-flag">RTB documentation required for all clinical claims before paid media deployment</div>
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">What to Avoid</span>
+              <div class="avoid-list">
+                <div class="avoid-item">"Medical treatment" framing without regulatory clearance</div>
+                <div class="avoid-item">Before/after photography in paid media without sign-off</div>
+                <div class="avoid-item">Female-only visual language — campaign targets both genders equally</div>
+                <div class="avoid-item">Luxury or aspirational aesthetic registers</div>
+              </div>
+            </div>
+          </div>
+          <div class="eval-row">
+            <span class="verdict-chip vc-proceed"><span class="dot"></span>Proceed</span>
+            <div class="eval-scores">
+              <div class="eval-score"><span class="eval-score-label">P2P Alignment</span><span class="eval-score-val score-hi">4.0 / 5</span></div>
+              <div class="eval-score"><span class="eval-score-label">Claims Appropriateness</span><span class="eval-score-val score-hi">4.0 / 5</span></div>
+              <div class="eval-score"><span class="eval-score-label">Strategic Clarity</span><span class="eval-score-val score-mid">3.0 / 5</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grad-line"></div>
+
+        <!-- Hierarchy -->
+        <div class="sec">
+          <div class="sec-hd">
+            <span class="sec-title">Messaging Hierarchy</span>
+            <span class="sec-meta">Derived from Matrix</span>
+          </div>
+          <div class="hier-platform">
+            <div class="hier-platform-label">Brand Platform</div>
+            <div class="hier-platform-text">Reliable skin.</div>
+          </div>
+          <div class="hier-prop">
+            <div class="hier-prop-label">Product Proposition</div>
+            <div class="hier-prop-text">Long-term control, not temporary relief — reformulated for the way you actually live.</div>
+          </div>
+          <div class="buckets">
+            <div class="bucket">
+              <div class="bucket-num">Bucket 01</div>
+              <div class="bucket-name">Clinical Authority</div>
+              <div class="bucket-desc">The science of sustained calm — how Dermacal targets inflammation at source. Owns the evidence layer across PDP, CRM, and any HCP-adjacent channels.</div>
+            </div>
+            <div class="bucket">
+              <div class="bucket-num">Bucket 02</div>
+              <div class="bucket-name">Real Outcomes</div>
+              <div class="bucket-desc">What 12 weeks actually looks like — patient-reported outcomes, community voices, UGC. Owns paid social proof and video testimonial formats.</div>
+            </div>
+            <div class="bucket">
+              <div class="bucket-num">Bucket 03</div>
+              <div class="bucket-name">Everyday Reliability</div>
+              <div class="bucket-desc">The moments that return when skin becomes dependable again. Owns brand awareness paid social and the emotional anchor of the campaign.</div>
+            </div>
+          </div>
+          <div class="eval-row">
+            <span class="verdict-chip vc-proceed"><span class="dot"></span>Proceed</span>
+            <div class="eval-scores">
+              <div class="eval-score"><span class="eval-score-label">Message Architecture</span><span class="eval-score-val score-hi">4.0 / 5</span></div>
+              <div class="eval-score"><span class="eval-score-label">Brand Fit</span><span class="eval-score-val score-hi">4.0 / 5</span></div>
+              <div class="eval-score"><span class="eval-score-label">Channel Fit</span><span class="eval-score-val score-hi">4.0 / 5</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grad-line"></div>
+
+        <!-- Ecom Copy -->
+        <div class="ecom-sec">
+          <div class="ecom-header">
+            <span class="ecom-header-title">Ecom Copy</span>
+            <span class="downstream-tag">Downstream from Messaging</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--text-label);">PDP · Brand Store</span>
+          </div>
+          <div class="ecom-body">
+            <div class="ecom-title-label">Product Title</div>
+            <div class="ecom-title-text">Dermacal Daily Control Cream — Clinically Proven for Rosacea, Eczema &amp; Psoriasis | 50ml</div>
+            <div class="ecom-title-label" style="margin-bottom:.75rem;">Bullet Points</div>
+            <div class="ecom-bullets">
+              <div class="ecom-bullet">
+                <div class="ecom-bullet-head">Proven 72-hour flare protection</div>
+                <div class="ecom-bullet-body">Clinically tested to keep inflammation calm for 72 hours, giving your skin the daily stability it needs to thrive.</div>
+              </div>
+              <div class="ecom-bullet">
+                <div class="ecom-bullet-head">Gentle for everyday use</div>
+                <div class="ecom-bullet-body">Lightweight and fast-absorbing, with a formula kind enough for long-term daily use on even the most reactive skin.</div>
+              </div>
+              <div class="ecom-bullet">
+                <div class="ecom-bullet-head">12-week results you can feel</div>
+                <div class="ecom-bullet-body">87% of users reported fewer flare-ups and greater skin confidence after just 12 weeks of daily use.*</div>
+              </div>
+              <div class="ecom-bullet">
+                <div class="ecom-bullet-head">Free from parabens, fragrances and steroids</div>
+                <div class="ecom-bullet-body">Dermatologist-tested and formulated without common irritants — kind to sensitive skin, with no dependency risk.</div>
+              </div>
+              <div class="ecom-bullet">
+                <div class="ecom-bullet-head">Updated formulation, same trusted results</div>
+                <div class="ecom-bullet-body">Improved skin barrier support with the same clinically proven active complex at its core.</div>
+              </div>
+            </div>
+            <div class="ecom-disclaimer">*Based on patient-reported outcomes in clinical study. Full data available on request.</div>
+          </div>
+        </div>
+
+      </div><!-- /panel-messaging -->
+
+      <!-- ── VISUAL CONCEPTS ─────────────────── -->
+      <div class="output-panel" id="panel-visual">
+        <div class="sec">
+          <div class="sec-hd">
+            <span class="sec-title">Visual Concepts</span>
+            <span class="sec-meta">3 concepts generated</span>
+          </div>
+          <div class="cards">
+
+            <div class="card">
+              <div class="card-top">
+                <span class="card-num">Concept 01</span>
+                <span class="verdict-chip vc-proceed"><span class="dot"></span>Proceed</span>
+              </div>
+              <div class="card-body">
+                <div class="card-tagline">"The morning you stopped checking."</div>
+                <div class="cf">
+                  <span class="cf-label">Visual Mechanic</span>
+                  <span class="cf-val">Morning routine close-up — hands, face, window light. The moment of reaching for Dermacal without dread. Unhurried, unperformed. Works across paid social hero formats, cut-downs, and UGC brief.</span>
+                </div>
+                <div class="cf">
+                  <span class="cf-label">Production Detail</span>
+                  <span class="cf-val">3 diverse profiles, mixed gender, 2 conditions. 2-day studio/practical location split. Micro-documentary style.</span>
+                </div>
+                <div class="cf">
+                  <span class="cf-label">Tone</span>
+                  <span class="cf-val">Quiet. Present. Relieved.</span>
+                </div>
+              </div>
+              <div class="card-scores">
+                <div class="sc-row"><span class="sc-dim">Visual Clarity</span><div class="sc-track"><div class="sc-fill sc-hi" style="width:80%"></div></div><span class="sc-num">4.0</span></div>
+                <div class="sc-row"><span class="sc-dim">Channel Fit</span><div class="sc-track"><div class="sc-fill sc-hi" style="width:80%"></div></div><span class="sc-num">4.0</span></div>
+                <div class="sc-row"><span class="sc-dim">Cut Through</span><div class="sc-track"><div class="sc-fill sc-hi" style="width:80%"></div></div><span class="sc-num">4.0</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-top">
+                <span class="card-num">Concept 02</span>
+                <span class="verdict-chip vc-proceed"><span class="dot"></span>Proceed</span>
+              </div>
+              <div class="card-body">
+                <div class="card-tagline">"Twelve weeks. Same light. Same frame."</div>
+                <div class="cf">
+                  <span class="cf-label">Visual Mechanic</span>
+                  <span class="cf-val">Documentary portrait series — same talent, same frame, at week 0, 4, 8 and 12. Skin changes visible, unretouched. Results do the work. Adaptable across paid social and PDP.</span>
+                </div>
+                <div class="cf">
+                  <span class="cf-label">Production Detail</span>
+                  <span class="cf-val">4 talent profiles (mixed gender, 2 conditions), 3 shoot days over 12 weeks. Clinical photography partnership required. Before/after clearance mandatory before paid media use.</span>
+                </div>
+                <div class="cf">
+                  <span class="cf-label">Tone</span>
+                  <span class="cf-val">Evidence-first. Unretouched. Human.</span>
+                </div>
+              </div>
+              <div class="card-scores">
+                <div class="sc-row"><span class="sc-dim">Visual Clarity</span><div class="sc-track"><div class="sc-fill sc-hi" style="width:80%"></div></div><span class="sc-num">4.0</span></div>
+                <div class="sc-row"><span class="sc-dim">Channel Fit</span><div class="sc-track"><div class="sc-fill sc-mid" style="width:60%"></div></div><span class="sc-num">3.0</span></div>
+                <div class="sc-row"><span class="sc-dim">Cut Through</span><div class="sc-track"><div class="sc-fill sc-hi" style="width:100%"></div></div><span class="sc-num">5.0</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-top">
+                <span class="card-num">Concept 03</span>
+                <span class="verdict-chip vc-revise"><span class="dot"></span>Revise</span>
+              </div>
+              <div class="card-body">
+                <div class="card-tagline">"The formula."</div>
+                <div class="cf">
+                  <span class="cf-label">Visual Mechanic</span>
+                  <span class="cf-val">Product-forward precision aesthetic — ingredient close-ups, formulation detail, clinical whitespace. Science-led, brand-driven. Strong ecom and retail asset; limited emotional range for paid social and UGC.</span>
+                </div>
+                <div class="cf">
+                  <span class="cf-label">Production Detail</span>
+                  <span class="cf-val">1-day tabletop studio. No talent dependency. Highly scalable across markets at low cost.</span>
+                </div>
+                <div class="cf">
+                  <span class="cf-label">Tone</span>
+                  <span class="cf-val">Clinical. Precise. Confident.</span>
+                </div>
+              </div>
+              <div class="revise-note">Recommend as a supporting track for ecom, retail and CRM — insufficient emotional range for hero paid social. Do not lead with this concept.</div>
+              <div class="card-scores">
+                <div class="sc-row"><span class="sc-dim">Visual Clarity</span><div class="sc-track"><div class="sc-fill sc-hi" style="width:80%"></div></div><span class="sc-num">4.0</span></div>
+                <div class="sc-row"><span class="sc-dim">Channel Fit</span><div class="sc-track"><div class="sc-fill sc-lo" style="width:40%"></div></div><span class="sc-num">2.0</span></div>
+                <div class="sc-row"><span class="sc-dim">Cut Through</span><div class="sc-track"><div class="sc-fill sc-lo" style="width:40%"></div></div><span class="sc-num">2.0</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div><!-- /panel-visual -->
+
+      <!-- ── PRODUCTION PLANNING ─────────────── -->
+      <div class="output-panel" id="panel-production">
+        <div class="sec">
+          <div class="sec-hd" style="align-items:flex-start;">
+            <div>
+              <span class="sec-title">Production Planning</span>
+              <div>
+                <button class="concept-change-btn" onclick="toggleConceptPanel()">
+                  Change shoot concept <span class="concept-arrow" id="concept-arrow">▾</span>
+                </button>
+              </div>
+            </div>
+            <span class="sec-meta" id="prod-meta" style="padding-bottom:2px;">Based on Concept 01 · UK hub shoot</span>
+          </div>
+
+          <div class="concept-panel" id="concept-panel">
+            <div class="concept-options">
+              <button class="concept-pill on" onclick="selectConcept(1)" id="cpill-1">
+                <span class="concept-pill-num">Concept 01</span>
+                <span class="concept-pill-tag">"The morning you stopped checking."</span>
+              </button>
+              <button class="concept-pill" onclick="selectConcept(2)" id="cpill-2">
+                <span class="concept-pill-num">Concept 02</span>
+                <span class="concept-pill-tag">"Twelve weeks. Same light. Same frame."</span>
+              </button>
+              <button class="concept-pill" onclick="selectConcept(3)" id="cpill-3">
+                <span class="concept-pill-num">Concept 03</span>
+                <span class="concept-pill-tag">"The formula."</span>
+              </button>
+              <button class="concept-custom-btn" onclick="selectCustom()">Custom</button>
+            </div>
+            <div class="concept-na" id="concept-na">Not available in demo.</div>
+          </div>
+
+          <div class="prod-config">
+            <span class="prod-config-label">Production budget</span>
+            <div class="budget-wrap">
+              <span class="budget-symbol">£</span>
+              <input type="number" value="45000" step="1000" class="budget-input">
+            </div>
+            <span class="prod-config-note">Contingency floor £5,000 · <strong>Available for production £40,000</strong></span>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi">
+              <span class="kpi-label">Budget</span>
+              <span class="kpi-val">£45k</span>
+              <span class="kpi-sub">Fixed · £40k available + £5k contingency</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Shoot Days</span>
+              <span class="kpi-val">2</span>
+              <span class="kpi-sub">Studio × 2 · location day if weather holds</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Talent</span>
+              <span class="kpi-val">2</span>
+              <span class="kpi-sub">Mixed gender · 2 conditions</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Localisation Markets</span>
+              <span class="kpi-val">3</span>
+              <span class="kpi-sub">Priority only · budget constraint</span>
+            </div>
+          </div>
+
+          <span class="deliverables-label">Deliverables</span>
+          <div class="deliverables-strip">
+            <div class="kpi">
+              <span class="kpi-label">Stills</span>
+              <span class="kpi-val">8</span>
+              <span class="kpi-sub">Hero + volume variants</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Core Video</span>
+              <span class="kpi-val">1</span>
+              <span class="kpi-sub">Hero paid social asset</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Cutdowns</span>
+              <span class="kpi-val">2</span>
+              <span class="kpi-sub">Shorter format cuts</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Total Assets</span>
+              <span class="kpi-val">11</span>
+              <span class="kpi-sub">Before localisation versioning</span>
+            </div>
+          </div>
+
+          <div class="btable-wrap">
+            <table class="btable">
+              <thead>
+                <tr>
+                  <th style="width:32%">Line Item</th>
+                  <th>Notes</th>
+                  <th>Estimate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Crew</td><td>DOP (self-shooting), camera assist, MUA, wardrobe stylist, gaffer × 1 day, runner — 2 days</td><td>£8,500</td></tr>
+                <tr><td>Talent &amp; Usage</td><td>2 talent session fees + casting; priority market digital usage 1 year — benchmark €1,200/talent/year applied</td><td>£12,000</td></tr>
+                <tr><td>Location &amp; Studio</td><td>Studio hire × 2 days; outdoor location permit allowance included</td><td>£4,000</td></tr>
+                <tr><td>Kit Hire</td><td>Camera package + lighting rig × 2 days</td><td>£2,500</td></tr>
+                <tr><td>Production Management</td><td>Flat fee — pre-production coordination and shoot day oversight</td><td>£2,800</td></tr>
+                <tr><td>Post-Production</td><td>Social edit suite, platform format variants, ecom + CRM asset pack, 3-market supers — retail toolkit deferred</td><td>£8,500</td></tr>
+                <tr><td>Catering</td><td>~10 heads (crew + brand team) × £40/head × 2 days</td><td>£600</td></tr>
+                <tr><td>Contingency</td><td>Floor £5,000 applied (10% = £3,940, below floor) — covers weather, permit delays, talent rescheduling</td><td>£5,000</td></tr>
+                <tr class="total-row">
+                  <td colspan="2">Total</td>
+                  <td>£43,900 – £45,000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="shot-list">
+            <div class="shot-list-head">
+              <span>#</span><span>Description</span><span>Format</span><span>Talent</span>
+            </div>
+            <div class="shot-row">
+              <span class="shot-num">01</span>
+              <span class="shot-desc">Hero ritual — morning face and hands, applying Dermacal, window light. Close-up to mid-shot. Paid social hero asset. Face visible — 1 of 2 required.</span>
+              <span class="shot-type">Paid Social</span>
+              <span class="shot-talent">T1 · F · Rosacea</span>
+            </div>
+            <div class="shot-row">
+              <span class="shot-num">02</span>
+              <span class="shot-desc">Secondary talent morning routine — bathroom practical light, relaxed pace. UGC-style feel, handheld framing. Face visible — 2 of 2 required.</span>
+              <span class="shot-type">UGC / Social</span>
+              <span class="shot-talent">T2 · M · Eczema</span>
+            </div>
+            <div class="shot-row">
+              <span class="shot-num">03</span>
+              <span class="shot-desc">Confidence lifestyle moment — primary talent, outdoor if weather holds (studio backup rigged). Ecom hero lifestyle + social cutdown.</span>
+              <span class="shot-type">Paid Social / Ecom</span>
+              <span class="shot-talent">T1 · F</span>
+            </div>
+            <div class="shot-row">
+              <span class="shot-num">04</span>
+              <span class="shot-desc">Product hero — range overview, lifestyle surface. All SKUs. PDP pack shots and Brand Store banners.</span>
+              <span class="shot-type">Ecom</span>
+              <span class="shot-talent">No talent</span>
+            </div>
+            <div class="shot-row">
+              <span class="shot-num">05</span>
+              <span class="shot-desc">Formula close-up — product texture on fingertip, absorption detail. PDP and CRM asset. Simultaneous capture alongside Shot 04.</span>
+              <span class="shot-type">Ecom / CRM</span>
+              <span class="shot-talent">T1 · hand</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grad-line"></div>
+
+        <div class="sec">
+          <div class="sec-hd">
+            <span class="sec-title">Flags &amp; Risks</span>
+            <span class="sec-meta">4 items requiring action</span>
+          </div>
+          <div class="flags">
+            <div class="flags-head">Flags &amp; Risks</div>
+            <div class="flag">
+              <span class="flag-pill flag-risk">Risk</span>
+              <span class="flag-text">Localisation limited to 3 priority markets within £45k budget. Full 8-market suite requires an additional £18,000–£22,000. Confirm priority market selection before post-production briefing — market additions after editing begins carry significant rework cost.</span>
+            </div>
+            <div class="flag">
+              <span class="flag-pill flag-risk">Risk</span>
+              <span class="flag-text">Retail toolkit deferred — not affordable within this scope. Retail asset production will require a separate budget line or phased delivery after primary campaign assets are approved.</span>
+            </div>
+            <div class="flag">
+              <span class="flag-pill flag-risk">Risk</span>
+              <span class="flag-text">Before/after claims require full regulatory sign-off before any paid media deployment. Allow minimum 8 weeks — schedule into pre-production timeline from brief confirmed date.</span>
+            </div>
+            <div class="flag">
+              <span class="flag-pill flag-note">Note</span>
+              <span class="flag-text">Supers approach assumed for 3-market localisation. VO record per market would add £4,000–£6,000 and push over the £45k ceiling — confirm with budget holder before post-production briefing.</span>
+            </div>
+          </div>
+
+          <div class="asana-section">
+            <div class="asana-header">
+              <span class="asana-header-title">Project Planning</span>
+              <span class="downstream-tag">Downstream from Production</span>
+            </div>
+            <div class="asana-body">
+              <div class="milestones">
+                <div class="milestone-row">
+                  <span class="milestone-label">Brief confirmed complete</span>
+                  <span class="milestone-date">19 Feb 2027 <span class="milestone-type mt-gate">Gate</span></span>
+                </div>
+                <div class="milestone-row">
+                  <span class="milestone-label">Regulatory sign-off submitted</span>
+                  <span class="milestone-date">05 Mar 2027 <span class="milestone-type mt-milestone">Milestone</span></span>
+                </div>
+                <div class="milestone-row">
+                  <span class="milestone-label">Casting confirmed</span>
+                  <span class="milestone-date">26 Mar 2027 <span class="milestone-type mt-gate">Gate</span></span>
+                </div>
+                <div class="milestone-row">
+                  <span class="milestone-label">Regulatory sign-off received</span>
+                  <span class="milestone-date">30 Apr 2027 <span class="milestone-type mt-gate">Gate</span></span>
+                </div>
+                <div class="milestone-row">
+                  <span class="milestone-label">Shoot</span>
+                  <span class="milestone-date">12–13 May 2027 <span class="milestone-type mt-milestone">Milestone</span></span>
+                </div>
+                <div class="milestone-row">
+                  <span class="milestone-label">Post-production delivered</span>
+                  <span class="milestone-date">25 Jun 2027 <span class="milestone-type mt-milestone">Milestone</span></span>
+                </div>
+                <div class="milestone-row">
+                  <span class="milestone-label">Market delivery</span>
+                  <span class="milestone-date">06 Aug 2027 <span class="milestone-type mt-gate">Gate</span></span>
+                </div>
+                <div class="milestone-row">
+                  <span class="milestone-label">Campaign go live</span>
+                  <span class="milestone-date">01 Sep 2027 <span class="milestone-type mt-gate">Gate</span></span>
+                </div>
+              </div>
+              <button class="asana-btn">
+                <span class="asana-btn-icon">↓</span>
+                Download Gantt + Asana import
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div><!-- /panel-production -->
+
+    </div><!-- /main -->
+  </div><!-- /right -->
+</div><!-- /app-body -->
+
+<script>
+function switchTab(name) {
+  ['messaging','visual','production'].forEach(function(id) {
+    document.getElementById('panel-' + id).classList.remove('active');
+    document.getElementById('tab-' + id).classList.remove('on');
+  });
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('on');
+}
+
+function toggleBrief() {
+  var block = document.getElementById('brief-block');
+  block.classList.toggle('collapsed');
+  var btn = block.querySelector('.brief-collapse-btn');
+  btn.childNodes[0].textContent = block.classList.contains('collapsed') ? 'Show brief ' : 'Hide brief ';
+}
+
+function toggleConceptPanel() {
+  var panel = document.getElementById('concept-panel');
+  var arrow = document.getElementById('concept-arrow');
+  var open = panel.style.display !== 'none' && panel.style.display !== '';
+  panel.style.display = open ? 'none' : 'block';
+  arrow.classList.toggle('open', !open);
+  if (open) document.getElementById('concept-na').style.display = 'none';
+}
+
+function selectConcept(n) {
+  var labels = [
+    'Based on Concept 01 · UK hub shoot',
+    'Based on Concept 02 · UK hub shoot',
+    'Based on Concept 03 · UK hub shoot'
+  ];
+  document.getElementById('prod-meta').textContent = labels[n - 1];
+  [1, 2, 3].forEach(function(i) {
+    document.getElementById('cpill-' + i).classList.toggle('on', i === n);
+  });
+  document.getElementById('concept-na').style.display = 'none';
+  setTimeout(function() { toggleConceptPanel(); }, 350);
+}
+
+function selectCustom() {
+  [1, 2, 3].forEach(function(i) {
+    document.getElementById('cpill-' + i).classList.remove('on');
+  });
+  document.getElementById('concept-na').style.display = 'block';
+}
+</script>
+</body>
+</html>
